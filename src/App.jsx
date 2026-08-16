@@ -18,7 +18,7 @@ function Card({ card, isRevealed, onSelect, disabled }) {
     >
       <span className="card__inner">
         <span className="card__face card__back" aria-hidden="true">
-          <span>?</span>
+          <span />
         </span>
         <span className="card__face card__front">{card.number}</span>
       </span>
@@ -86,39 +86,10 @@ function App() {
     <main className="app-shell">
       <section className="game" aria-labelledby="game-title">
         <header className="game__header">
-          <div>
-            <p className="eyebrow">Memory challenge</p>
-            <h1 id="game-title">Number Pairs</h1>
-            <p className="intro">Find every matching pair before you run out of hearts.</p>
-          </div>
-          <button className="restart restart--top" type="button" onClick={resetGame}>
-            <span aria-hidden="true">↻</span> New game
-          </button>
+          <h1 id="game-title">Memory Matching</h1>
         </header>
-
-        <div className="scoreboard" aria-label="Game score">
-          <div className="stat">
-            <span className="stat__icon stat__icon--match" aria-hidden="true">◆</span>
-            <span><strong>{matches}</strong><small>Matches</small></span>
-          </div>
-          <div className="progress" aria-label={`${matches} of ${TOTAL_PAIRS} pairs matched`}>
-            <div className="progress__track">
-              <span style={{ width: `${(matches / TOTAL_PAIRS) * 100}%` }} />
-            </div>
-            <small>{matches} / {TOTAL_PAIRS} pairs</small>
-          </div>
-          <div className="stat stat--lives">
-            <span><strong>{lives}</strong><small>Lives</small></span>
-            <span className="stat__icon stat__icon--life" aria-hidden="true">♥</span>
-          </div>
-        </div>
-
-        <p className="instruction" role="status" aria-live="polite">
-          {pendingMismatch
-            ? 'Not a match — choose another card to keep going.'
-            : selected.length === 1
-              ? 'One card revealed. Now find its match.'
-              : 'Pick two cards with the same number.'}
+        <p className="announcer" role="status" aria-live="polite">
+          {pendingMismatch ? 'Not a match' : ''}
         </p>
 
         <div className="board" onClick={clearMismatch}>
@@ -133,21 +104,17 @@ function App() {
           ))}
         </div>
 
-        {isFinished && (
-          <div className={`result result--${gameStatus}`} role="dialog" aria-modal="true">
-            <div className="result__icon" aria-hidden="true">{gameStatus === 'won' ? '★' : '↺'}</div>
-            <p className="eyebrow">{gameStatus === 'won' ? 'Board cleared' : 'No lives left'}</p>
-            <h2>{gameStatus === 'won' ? 'You won!' : 'Good try!'}</h2>
-            <p>
-              {gameStatus === 'won'
-                ? `You found all ${TOTAL_PAIRS} pairs with ${lives} ${lives === 1 ? 'life' : 'lives'} remaining.`
-                : `You found ${matches} of ${TOTAL_PAIRS} pairs. Ready for another go?`}
-            </p>
+        <footer className="scoreboard" aria-label="Game score">
+          <p className="stat">Match: <strong>{matches}</strong></p>
+          <p className="stat">Live: <strong>{lives}</strong></p>
+          <p className="message" role="status" aria-live="polite">
+            {gameStatus === 'won' ? 'You WIN' : gameStatus === 'lost' ? 'You LOST' : ''}
+          </p>
+          {isFinished && (
             <button className="restart" type="button" onClick={resetGame}>Play again</button>
-          </div>
-        )}
+          )}
+        </footer>
       </section>
-      <footer>Built with React · Match all 10 pairs</footer>
     </main>
   )
 }
